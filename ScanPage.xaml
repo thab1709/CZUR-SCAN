@@ -1,0 +1,311 @@
+<Page x:Class="CzurScannerApp.ScanPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:CzurScannerApp"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      mc:Ignorable="d" 
+      d:DesignHeight="720" d:DesignWidth="1200"
+      Title="ScanPage" Unloaded="Page_Unloaded">
+
+    <Page.Resources>
+        <Style x:Key="GlassCard" TargetType="Border">
+            <Setter Property="Background" Value="#55FFFFFF"/>
+            <Setter Property="BorderBrush" Value="#88FFFFFF"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
+        <Style x:Key="ActionBtn" TargetType="Button">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="20,0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#EBF6FF" Offset="0"/>
+                <GradientStop Color="#C9E9FA" Offset="0.5"/>
+                <GradientStop Color="#8DCEF0" Offset="1"/>
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <!-- Vòng trang trí -->
+        <Ellipse Width="500" Height="500" HorizontalAlignment="Right" VerticalAlignment="Top"
+                 Margin="0,-150,-80,0" Opacity="0.12">
+            <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#FFF" Offset="0"/><GradientStop Color="#1565C0" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+        </Ellipse>
+
+        <Grid Margin="20,10,20,20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- HEADER -->
+            <Grid Grid.Row="0" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0" Content="← Quay lại" Click="BtnBack_Click"
+                        Style="{StaticResource ActionBtn}" Background="#440288D1" Foreground="#0277BD"/>
+                <TextBlock Grid.Column="1" Text="Scan Tài Liệu" FontSize="22" FontWeight="Bold"
+                           HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Foreground>
+                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                            <GradientStop Color="#01579B" Offset="0"/>
+                            <GradientStop Color="#0288D1" Offset="1"/>
+                        </LinearGradientBrush>
+                    </TextBlock.Foreground>
+                </TextBlock>
+            </Grid>
+
+            <!-- THANH ĐIỀU KHIỂN 2 HÀNG -->
+            <Border Grid.Row="1" Style="{StaticResource GlassCard}" Padding="16,10" Margin="0,0,0,12">
+                <StackPanel Orientation="Vertical">
+
+                    <!-- Hàng 1: Thiết bị camera + nút bấm -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0" Text="📷  Chọn thiết bị camera:" VerticalAlignment="Center"
+                                   FontWeight="Bold" FontSize="14" Foreground="#01579B" Margin="0,0,10,0"/>
+                        <ComboBox Grid.Column="1" x:Name="CmbCameras" DisplayMemberPath="Name" SelectedIndex="0"
+                                  VerticalAlignment="Center" Foreground="#111" Background="White"
+                                  BorderBrush="#AACCDD" Margin="0,0,6,0"/>
+                        <Button Grid.Column="2" Content="↺" ToolTip="Làm mới danh sách camera"
+                                Click="BtnRefreshCameras_Click"
+                                Style="{StaticResource ActionBtn}" Background="#440288D1" Foreground="#0277BD"
+                                Width="36" Height="36" Margin="0,0,16,0"/>
+
+                        <Button Grid.Column="3" x:Name="BtnStartCam" Content="▶  Bật Camera"
+                                Click="BtnStartCam_Click"
+                                Style="{StaticResource ActionBtn}" Background="#0277BD" Margin="0,0,8,0"/>
+                        <Button Grid.Column="4" x:Name="BtnStopCam" Content="■  Dừng"
+                                Click="BtnStopCam_Click"
+                                Style="{StaticResource ActionBtn}" Background="#B71C1C" Margin="0,0,8,0"
+                                IsEnabled="False"/>
+                        <Button Grid.Column="5" x:Name="BtnScanNow" Click="BtnScan_Click"
+                                Style="{StaticResource ActionBtn}" Background="#01579B"
+                                Width="170" Height="42" IsEnabled="False">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📄" FontSize="18" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Chụp &amp; Scan" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Separator -->
+                    <Border Height="1" Background="#22000088" Margin="0,0,0,10"/>
+
+                    <!-- Hàng 2: Tùy chọn xử lý -->
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <CheckBox x:Name="ChkAutoDetect"
+                                  Content="✂️  Tự động phát hiện &amp; cắt thẳng tài liệu"
+                                  IsChecked="True" VerticalAlignment="Center"
+                                  Foreground="#0277BD" FontSize="13" Margin="0,0,30,0"/>
+
+                        <TextBlock Text="🎛️  Chế độ xử lý ảnh:" VerticalAlignment="Center"
+                                   Foreground="#01579B" FontWeight="Bold" FontSize="13" Margin="0,0,10,0"/>
+                        <ComboBox x:Name="CmbScanMode" VerticalAlignment="Center" Width="220"
+                                  Foreground="#111" Background="White" BorderBrush="#AACCDD"
+                                  FontSize="13" SelectedIndex="0">
+                            <ComboBoxItem Content="🎨  Màu tự nhiên (nhẹ nhàng)"/>
+                            <ComboBoxItem Content="📄  Tài liệu sạch (đen trắng)"/>
+                            <ComboBoxItem Content="🖼  Ảnh chất lượng cao"/>
+                        </ComboBox>
+                        <TextBlock VerticalAlignment="Center" Margin="12,0,0,0" FontSize="12"
+                                   Foreground="#667799" FontStyle="Italic"
+                                   Text="← Chọn chế độ phù hợp với loại tài liệu"/>
+                    </StackPanel>
+
+                    <!-- Separator -->
+                    <Border Height="1" Background="#22000088" Margin="0,10,0,10"/>
+
+                    <!-- Hàng 3: Điều khiển đèn + zoom -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="160"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="30"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="180"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="40"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Độ sáng -->
+                        <TextBlock Grid.Column="0" Text="☀️  Độ sáng ảnh:" VerticalAlignment="Center"
+                                   Foreground="#01579B" FontWeight="Bold" FontSize="13" Margin="0,0,10,0"
+                                   ToolTip="Đèn CZUR tự bật khi camera mở. Điều này chỉnh độ sáng ảnh."/>
+                        <Slider Grid.Column="1" x:Name="SliderBrightness"
+                                Minimum="-100" Maximum="100" Value="0" SmallChange="5" LargeChange="20"
+                                VerticalAlignment="Center" TickFrequency="25" IsSnapToTickEnabled="False"
+                                ValueChanged="SliderBrightness_Changed"/>
+                        <TextBlock Grid.Column="2" x:Name="TxtBrightness" Text="0"
+                                   VerticalAlignment="Center" Foreground="#333" Width="28"
+                                   TextAlignment="Center" FontSize="12" Margin="6,0"/>
+                        <Button Grid.Column="3" Content="☀" FontSize="16" ToolTip="Tăng sáng"
+                                Click="BtnBrightUp_Click"
+                                Style="{StaticResource ActionBtn}" Background="#FFA000"
+                                Width="36" Height="34" Padding="0" Margin="2,0"/>
+                        <Button Grid.Column="4" Content="🌑" FontSize="14" ToolTip="Giảm sáng"
+                                Click="BtnBrightDown_Click"
+                                Style="{StaticResource ActionBtn}" Background="#455A64"
+                                Width="36" Height="34" Padding="0" Margin="2,0,24,0"/>
+
+                        <!-- Zoom -->
+                        <TextBlock Grid.Column="6" Text="🔍  Zoom:" VerticalAlignment="Center"
+                                   Foreground="#01579B" FontWeight="Bold" FontSize="13" Margin="0,0,10,0"/>
+                        <Slider Grid.Column="7" x:Name="SliderZoom"
+                                Minimum="1" Maximum="5" Value="1" SmallChange="0.25" LargeChange="1"
+                                VerticalAlignment="Center" TickFrequency="0.5" IsSnapToTickEnabled="False"
+                                ValueChanged="SliderZoom_Changed"/>
+                        <TextBlock Grid.Column="8" x:Name="TxtZoom" Text="1.0x"
+                                   VerticalAlignment="Center" Foreground="#333" Width="36"
+                                   TextAlignment="Center" FontSize="12" Margin="6,0"/>
+                        <Button Grid.Column="9" Content="+" FontSize="18" FontWeight="Bold" ToolTip="Phóng to"
+                                Click="BtnZoomIn_Click"
+                                Style="{StaticResource ActionBtn}" Background="#0277BD"
+                                Width="36" Height="34" Padding="0" Margin="2,0"/>
+                        <Button Grid.Column="10" Content="−" FontSize="18" FontWeight="Bold" ToolTip="Thu nhỏ"
+                                Click="BtnZoomOut_Click"
+                                Style="{StaticResource ActionBtn}" Background="#0277BD"
+                                Width="36" Height="34" Padding="0" Margin="2,0"/>
+                        <Button Grid.Column="11" Content="Reset" FontSize="12" ToolTip="Đặt lại mặc định"
+                                Click="BtnCamReset_Click" HorizontalAlignment="Left"
+                                Style="{StaticResource ActionBtn}" Background="#78909C"
+                                Width="60" Height="34" Padding="0" Margin="8,0,0,0"/>
+                    </Grid>
+
+                </StackPanel>
+            </Border>
+
+
+            <!-- VÙNG PREVIEW + KẾT QUẢ -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Camera Preview -->
+                <Border Grid.Column="0" Style="{StaticResource GlassCard}">
+                    <Grid>
+                        <Image x:Name="LiveImage" Stretch="Uniform"/>
+                        <Border Background="#CC000000" CornerRadius="12">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ElementName=LiveImage, Path=Source}" Value="{x:Null}">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="📷" FontSize="48" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Nhấn ▶ Bật Camera" FontSize="16" Foreground="#AAFFFFFF"
+                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Text="để xem trực tiếp từ CZUR" FontSize="13" Foreground="#77FFFFFF"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10"
+                                Background="#AA000000" CornerRadius="6" Padding="8,4">
+                            <TextBlock Text="LIVE PREVIEW" FontSize="12" Foreground="White" FontWeight="SemiBold"/>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Kết quả Scan -->
+                <Border Grid.Column="2" Style="{StaticResource GlassCard}">
+                    <Grid>
+                        <Image x:Name="ScanResultImage" Stretch="Uniform"/>
+                        <Border Background="#CC000000" CornerRadius="12" x:Name="ResultPlaceholder">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="📄" FontSize="48" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Kết quả Scan" FontSize="16" Foreground="#AAFFFFFF"
+                                           HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock Text="sẽ hiển thị tại đây" FontSize="13" Foreground="#77FFFFFF"
+                                           HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <Border VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="10"
+                                Background="#AA1565C0" CornerRadius="6" Padding="8,4">
+                            <TextBlock Text="KẾT QUẢ SCAN" FontSize="12" Foreground="White" FontWeight="SemiBold"/>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- THANH TRẠNG THÁI + LƯU FILE -->
+            <Border Grid.Row="3" Style="{StaticResource GlassCard}" Padding="16,10" Margin="0,12,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse x:Name="StatusDot" Width="10" Height="10" Margin="0,0,8,0">
+                            <Ellipse.Fill><SolidColorBrush Color="Gray"/></Ellipse.Fill>
+                        </Ellipse>
+                        <TextBlock x:Name="StatusText" Text="Sẵn sàng" VerticalAlignment="Center"
+                                   Foreground="#0277BD" FontWeight="SemiBold"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" x:Name="BtnSaveJpg" Content="💾  Lưu JPG" Click="BtnSaveJpg_Click"
+                            Style="{StaticResource ActionBtn}" Background="#1B5E20" Margin="8,0" IsEnabled="False"/>
+                    <Button Grid.Column="2" x:Name="BtnSavePng" Content="🖼  Lưu PNG" Click="BtnSavePng_Click"
+                            Style="{StaticResource ActionBtn}" Background="#004D40" Margin="0,0,8,0" IsEnabled="False"/>
+                    <Button Grid.Column="3" x:Name="BtnOpenFolder" Content="📁  Mở thư mục" Click="BtnOpenFolder_Click"
+                            Style="{StaticResource ActionBtn}" Background="#4A148C" IsEnabled="False"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>
